@@ -1767,13 +1767,15 @@ function openProductModal(id){
   // pehla colour ka NAAM lo (object ho ya simple hex, dono chalenge)
   modalSelectedColor = p.colors ? (typeof p.colors[0]==='object' ? (p.colors[0].label||p.colors[0].color) : p.colors[0]) : null;
   modalSelectedSize=p.sizes?p.sizes[0]:null;
+    // pehle size ki qeemat lo, warna base qeemat / start with first size's price
+  p._activePrice = (p.sizePrices && modalSelectedSize && p.sizePrices[modalSelectedSize]) ? p.sizePrices[modalSelectedSize] : p.price;
   // Build image gallery
   buildGallery(p);
 
   document.getElementById('mCat').textContent=p.cat;
   document.getElementById('mName').textContent=p.name;
   const discPct=p.oldPrice?Math.round((1-p.price/p.oldPrice)*100):0;
-  document.getElementById('mPrice').textContent=fmt(p.price);
+    document.getElementById('mPrice').textContent=fmt(p._activePrice);
   document.getElementById('mOldPrice').textContent=p.oldPrice?fmt(p.oldPrice):'';
   document.getElementById('mDiscount').textContent=discPct?`Save ${discPct}%`:'';
   document.getElementById('mRating').innerHTML=`<span class="stars">${renderStars(p.rating)}</span><span class="rating-count" style="font-size:.78rem;color:var(--text-muted)">(${p.reviews} reviews)</span>`;
@@ -1847,9 +1849,9 @@ function selectSize(s,el){
   el.closest('.option-btns').querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('selected'));
   el.classList.add('selected');
   const p=products.find(x=>x.id===modalProductId);
-  if(p&&p.sizePrices&&p.sizePrices[s]){
-    p._activePrice=p.sizePrices[s];
-    document.getElementById('mPrice').textContent=fmt(p.sizePrices[s]);
+  if(p){
+    p._activePrice = (p.sizePrices && p.sizePrices[s]) ? p.sizePrices[s] : p.price;
+    document.getElementById('mPrice').textContent=fmt(p._activePrice);
     updateModalTotal(p);
   }
 }
@@ -1862,7 +1864,7 @@ function addToCartFromModal(){
   const p=products.find(x=>x.id===modalProductId);
   if(!p)return;
   const variant=(modalSelectedColor?'Color: '+modalSelectedColor:'')+(modalSelectedSize?' | '+modalSelectedSize:'');
-  addToCartItem(p,modalQtyVal,variant.trim());
+  addToCartItem({...p, price:(p._activePrice||p.price)}, modalQtyVal, variant.trim());
   closeProductModal();openCart();
 }
 function closeProductModal(){document.getElementById('productModal').classList.remove('open');}
