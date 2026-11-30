@@ -3251,6 +3251,27 @@
     }
 
     .px-rel-price {
+      .px-rel-old {
+        margin-left: 6px;
+        font-size: .75rem;
+        font-weight: 400;
+        color: var(--text-muted);
+        text-decoration: line-through;
+      }
+
+      .px-rel-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 1;
+        background: var(--red);
+        color: #fff;
+        font-size: .6rem;
+        padding: 3px 6px;
+        border-radius: 3px;
+        font-weight: 700;
+      }
+
       font-size: .85rem;
       font-weight: 600;
       color: var(--clay);
@@ -5060,7 +5081,7 @@ Please confirm this order.`
         if (starEl) starEl.checked = false;
 
         document.getElementById('reviewModal').classList.remove('open');
-       showToast('✓ Thank you! Your review will appear after approval.');
+        showToast('✓ Thank you! Your review will appear after approval.');
         // Reload reviews
         renderReviews();
 
@@ -5146,15 +5167,20 @@ ${message}`
       const pm = document.querySelector('#productModal .product-modal');
       if (pm) pm.scrollTop = 0;
 
-      const related = getRelatedProducts(p).map(x => {
-        const src = resolveImgSrc(x.imgs ? x.imgs[0] : x.img);
-        return `
+        const related = getRelatedProducts(p).map(x=>{
+    const src = resolveImgSrc(x.imgs ? x.imgs[0] : x.img);
+    const hasOld = x.oldPrice && x.oldPrice > x.price;
+    const pct = hasOld ? Math.round((1 - x.price / x.oldPrice) * 100) : 0;
+    return `
       <div class="px-rel-card" onclick="openProductModal(${x.id})">
-        <div class="px-rel-img">${src ? `<img src="${escHtml(src)}" alt="${escHtml(x.name)}" onerror="this.style.display='none'">` : escHtml(x.emoji)}</div>
+        <div class="px-rel-img">
+          ${pct ? `<span class="px-rel-badge">-${pct}%</span>` : ''}
+          ${src ? `<img src="${escHtml(src)}" alt="${escHtml(x.name)}" onerror="this.style.display='none'">` : escHtml(x.emoji)}
+        </div>
         <div class="px-rel-name">${escHtml(x.name)}</div>
-        <div class="px-rel-price">${fmt(x.price)}</div>
+        <div class="px-rel-price">${fmt(x.price)}${hasOld ? `<span class="px-rel-old">${fmt(x.oldPrice)}</span>` : ''}</div>
       </div>`;
-      }).join('');
+  }).join('');
 
       const st = reviewStats[p.id];
       const summary = st
