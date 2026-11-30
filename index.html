@@ -699,7 +699,7 @@ footer{background:#1A0F08;color:rgba(255,255,255,.6);padding:56px 24px 28px;}
       </div>
       <div class="coupon-success" id="couponSuccess">✓ Coupon applied! 10% discount added.</div>
     </div>
-        <div style="font-size:.74rem;color:var(--text-muted);margin-bottom:8px;">🚚 Free delivery on online payment. COD delivery charges checkout par calculate honge.</div>
+        <div style="font-size:.74rem;color:var(--text-muted);margin-bottom:8px;">🚚 Free delivery on online payment. COD delivery charges are calculated at checkout.</div>
     <div class="cart-subtotal-row"><span>Subtotal</span><span id="cartSubtotal">Rs. 0</span></div>
     <div class="cart-discount-row" id="cartDiscountRow"><span>Discount</span><span id="cartDiscount"></span></div>
     <div class="cart-total"><span>Total</span><span id="cartTotal">Rs. 0</span></div>
@@ -1416,8 +1416,8 @@ function mapDbProduct(r){
     id: r.id,
     name: r.name,
     cat: r.cat,
-    price: r.price,
-    oldPrice: r.old_price || undefined,
+    price: (r.size_prices && r.sizes && r.size_prices[r.sizes[0]]) || r.price,
+    oldPrice: (r.size_old_prices && r.sizes && r.size_old_prices[r.sizes[0]]) || r.old_price || undefined,
     img: r.img || undefined,
     imgs: r.imgs || undefined,
     emoji: r.emoji || '📦',
@@ -1428,6 +1428,7 @@ function mapDbProduct(r){
     colors: r.colors || undefined,
     sizes: r.sizes || undefined,
     sizePrices: r.size_prices || undefined,
+        sizeOldPrices: r.size_old_prices || undefined,
     inStock: r.in_stock !== false,
   };
 }
@@ -1758,6 +1759,18 @@ function galGoTo(idx){
   if(next) next.classList.toggle('hidden', galIdx === galImgs.length - 1);
 }
 
+// Modal mein qeemat + purani qeemat + discount dikhao (size ke hisaab se)
+function showModalPrice(p){
+  const price = p._activePrice || p.price;
+  let old;
+  if(p.sizeOldPrices){ old = modalSelectedSize ? p.sizeOldPrices[modalSelectedSize] : undefined; }
+  else { old = p.oldPrice; }
+  const pct = (old && old>price) ? Math.round((1-price/old)*100) : 0;
+  document.getElementById('mPrice').textContent = fmt(price);
+  document.getElementById('mOldPrice').textContent = pct ? fmt(old) : '';
+  document.getElementById('mDiscount').textContent = pct ? `Save ${pct}%` : '';
+}
+
 /* ══ PRODUCT MODAL ══ */
 function openProductModal(id){
   const p=products.find(x=>x.id===id);
@@ -1775,29 +1788,33 @@ function openProductModal(id){
   document.getElementById('mCat').textContent=p.cat;
   document.getElementById('mName').textContent=p.name;
   const discPct=p.oldPrice?Math.round((1-p.price/p.oldPrice)*100):0;
-    document.getElementById('mPrice').textContent=fmt(p._activePrice);
-  document.getElementById('mOldPrice').textContent=p.oldPrice?fmt(p.oldPrice):'';
-  document.getElementById('mDiscount').textContent=discPct?`Save ${discPct}%`:'';
+   showModalPrice(p);
   document.getElementById('mRating').innerHTML=`<span class="stars">${renderStars(p.rating)}</span><span class="rating-count" style="font-size:.78rem;color:var(--text-muted)">(${p.reviews} reviews)</span>`;
   document.getElementById('mDesc').textContent=p.desc;
   document.getElementById('mQtyVal').textContent=1;
   updateModalTotal(p);
 
   // Colors
-  const colorDiv=document.getElementById('mColors');
+const colorDiv=document.getElementById('mColors');
   if(p.colors&&p.colors.length){
-    colorDiv.innerHTML=`<div class="modal-option-label">Colour</div><div class="option-btns">${
-  p.colors.map((c,i)=>{
-    const isObj=typeof c==='object';
-    const hex=isObj?c.color:c;
-    const lbl=isObj?(c.label||hex):hex;
-    const cImgs=isObj?JSON.stringify(c.imgs||[]).replace(/"/g,'&quot;'):'[]';
+    // Sab options mein hex code nahi hai => NAAM wale buttons (jaise Mickey, Minnie), warna rangeen golay
+    const nameMode = p.colors.every(c => typeof c==='object' && !c.color);
+    const heading = nameMode ? 'Choose Design' : 'Colour';
+    colorDiv.innerHTML=`<div class="modal-option-label">${heading}: <span id="selColorName" style="color:var(--espresso);text-transform:none;letter-spacing:0">${modalSelectedColor||''}</span></div><div class="option-btns">${
+      p.colors.map((c,i)=>{
+        const isObj=typeof c==='object';
+        const hex=isObj?c.color:c;
+        const lbl=isObj?(c.label||hex):hex;
+        const cImgs=isObj?JSON.stringify(c.imgs||[]).replace(/"/g,'&quot;'):'[]';
+        if(nameMode){
+          return `<button class="opt-btn${i===0?' selected':''}" onclick="selectColor('${lbl}',this,JSON.parse(this.dataset.imgs))" data-imgs="${cImgs}">${lbl}</button>`;
+        }
         return `<div class="color-swatch${i===0?' selected':''}" style="background:${hex}" onclick="selectColor('${lbl}',this,JSON.parse(this.dataset.imgs))" data-imgs="${cImgs}" title="${lbl}"></div>`;
-  }).join('')
-}</div>`;
-if(typeof p.colors[0]==='object'&&p.colors[0].imgs?.length){
-  buildGallery({...p,imgs:p.colors[0].imgs,img:null});
-}
+      }).join('')
+    }</div>`;
+    if(typeof p.colors[0]==='object'&&p.colors[0].imgs?.length){
+      buildGallery({...p,imgs:p.colors[0].imgs,img:null});
+    }
   }else colorDiv.innerHTML='';
 
   // Sizes
@@ -1837,8 +1854,10 @@ function modalQty(d){
 
 function selectColor(c,el,colorImgs){
   modalSelectedColor=c;
-  el.closest('.option-btns').querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));
+  // golay aur naam wale buttons, dono ka "selected" hatao
+  el.closest('.option-btns').querySelectorAll('.color-swatch,.opt-btn').forEach(s=>s.classList.remove('selected'));
   el.classList.add('selected');
+  const nm=document.getElementById('selColorName'); if(nm) nm.textContent=c;
   if(colorImgs && colorImgs.length){
     const p=products.find(x=>x.id===modalProductId);
     buildGallery({...p, imgs:colorImgs, img:null});
@@ -1851,7 +1870,7 @@ function selectSize(s,el){
   const p=products.find(x=>x.id===modalProductId);
   if(p){
     p._activePrice = (p.sizePrices && p.sizePrices[s]) ? p.sizePrices[s] : p.price;
-    document.getElementById('mPrice').textContent=fmt(p._activePrice);
+    showModalPrice(p);
     updateModalTotal(p);
   }
 }
@@ -2284,7 +2303,7 @@ async function renderReviews(){
       </div>`).join('');
 
   } catch(e) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted)">Reviews load nahi ho sakay. Refresh karein.</div>`;
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted)">Could not load reviews. Please refresh the page.</div>`;
   }
 }
 
@@ -2300,9 +2319,9 @@ async function submitReview(){
   const text  = textEl?.value.trim();
   const stars = starEl ? parseInt(starEl.value) : 0;
 
-  if(!name)  { showToast('⚠️ Apna naam zaroor likhein'); return; }
-  if(!text)  { showToast('⚠️ Review likhein'); return; }
-  if(!stars) { showToast('⚠️ Rating dein (stars select karein)'); return; }
+  if(!name)  { showToast('⚠️ Please enter your name'); return; }
+  if(!text)  { showToast('⚠️ Please write your review'); return; }
+  if(!stars) { showToast('⚠️ Please select a star rating'); return; }
 
   // Disable button
   const submitBtn = document.querySelector('#reviewModal .btn-primary');
@@ -2322,13 +2341,13 @@ async function submitReview(){
     if(starEl) starEl.checked=false;
 
     document.getElementById('reviewModal').classList.remove('open');
-    showToast('✓ Shukriya! Aapka review publish ho gaya! 🎉');
+    showToast('✓ Thank you! Your review has been published 🎉');
 
     // Reload reviews
     renderReviews();
 
   } catch(e) {
-    showToast('❌ Error! Dobara koshish karein.');
+    showToast('❌ Something went wrong. Please try again.');
   } finally {
     if(submitBtn){ submitBtn.disabled=false; submitBtn.textContent='Submit Review'; }
   }
@@ -2342,7 +2361,7 @@ function sendContactMessage(){
   const message = fields[4]?.value.trim();
 
   if(!name || !phone || !message){
-    showToast('⚠️ Naam, phone aur message zaroor bharein');
+    showToast('⚠️ Please enter your name, phone and message');
     return;
   }
 
@@ -2367,7 +2386,7 @@ ${message}`
   waLink.click();
   document.body.removeChild(waLink);
 
-  showToast('✓ WhatsApp khul raha hai — message bhej dein!');
+  showToast('✓ Opening WhatsApp — please send your message!');
 }
 // ══ INIT ══════════════════════════════════════════
 (async function initApp(){
