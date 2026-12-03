@@ -3250,31 +3250,31 @@
       overflow: hidden;
     }
 
-    .px-rel-price {
-      .px-rel-old {
-        margin-left: 6px;
-        font-size: .75rem;
-        font-weight: 400;
-        color: var(--text-muted);
-        text-decoration: line-through;
-      }
-
-      .px-rel-badge {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        z-index: 1;
-        background: var(--red);
-        color: #fff;
-        font-size: .6rem;
-        padding: 3px 6px;
-        border-radius: 3px;
-        font-weight: 700;
-      }
-
+        .px-rel-price {
       font-size: .85rem;
       font-weight: 600;
       color: var(--clay);
+    }
+
+    .px-rel-old {
+      margin-left: 6px;
+      font-size: .75rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .px-rel-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 1;
+      background: var(--red);
+      color: #fff;
+      font-size: .6rem;
+      padding: 3px 6px;
+      border-radius: 3px;
+      font-weight: 700;
     }
 
     @media(max-width:600px) {
@@ -3286,6 +3286,52 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
+/* ── CATEGORY IMAGE TILES ── */
+.cat-card.cat-card-img{padding:0;overflow:hidden;background:#fff;}
+.cat-media{position:relative;aspect-ratio:1/1;background:var(--mist);overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.cat-media .cat-icon{font-size:2.6rem;margin:0;}
+.cat-photo{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s;}
+.cat-collage{position:absolute;inset:0;display:grid;gap:2px;background:#fff;}
+.cat-collage img{width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;display:block;transition:transform .5s;}
+.cat-collage.c1{grid-template-columns:1fr;}
+.cat-collage.c2{grid-template-columns:1fr 1fr;}
+.cat-collage.c3,.cat-collage.c4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;}
+.cat-collage.c3 img:first-child{grid-row:span 2;}
+.cat-card-img:hover .cat-collage img,.cat-card-img:hover .cat-photo{transform:scale(1.06);}
+.cat-card-img .cat-name{margin:12px 8px 2px;}
+.cat-card-img .cat-count{margin-bottom:12px;}
+
+/* ── COMPACT PRODUCT CARDS + PAGINATION ── */
+.products-grid{grid-template-columns:repeat(5,1fr);gap:16px;}
+.product-info{padding:10px 12px 12px;}
+.product-cat{font-size:.6rem;margin-bottom:3px;}
+.product-name{font-size:.92rem;line-height:1.3;margin-bottom:4px;flex:none;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.product-price{font-size:1rem;}
+.product-price-old{font-size:.7rem;}
+.product-discount-pct{font-size:.65rem;}
+.product-tag{font-size:.55rem;padding:2px 6px;}
+.product-discount-badge{font-size:.58rem;padding:3px 6px;}
+.add-to-cart{width:30px;height:30px;font-size:.9rem;}
+@media(hover:none){.product-wishlist{opacity:1;}}
+@media(max-width:1100px){.products-grid{grid-template-columns:repeat(4,1fr);}}
+@media(max-width:900px){.products-grid{grid-template-columns:repeat(3,1fr);gap:14px;}}
+@media(max-width:600px){
+  .products-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .product-info{padding:8px 9px 10px;}
+  .product-name{font-size:.82rem;}
+  .product-price{font-size:.95rem;}
+  .add-to-cart{width:28px;height:28px;font-size:.85rem;}
+  .product-wishlist{width:28px;height:28px;}
+}
+.pager{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.pg-info{font-size:.78rem;color:var(--text-muted);}
+.pg-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;}
+.pg-btn{min-width:38px;height:38px;padding:0 12px;border:1.5px solid var(--mist);background:#fff;border-radius:6px;cursor:pointer;font-size:.82rem;font-family:'DM Sans',sans-serif;color:var(--espresso);transition:all .2s;}
+.pg-btn:hover:not(:disabled){border-color:var(--clay);color:var(--clay);}
+.pg-btn.active{background:var(--espresso);border-color:var(--espresso);color:#fff;}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed;}
+.pg-dots{color:var(--text-muted);padding:0 4px;}
+
   </style>
 </head>
 
@@ -3634,7 +3680,8 @@
     <div class="filter-bar reveal" id="filterBar">
       <!-- JS se fill hoga -->
     </div>
-    <div class="products-grid" id="productsGrid"></div>
+        <div class="products-grid" id="productsGrid"></div>
+    <div class="pager" id="productsPager"></div>
   </section>
 
   <!-- FEATURE BANNER -->
@@ -4079,14 +4126,14 @@
     ══════════════════════════════ */
     const customerReviews = [
       {
-        name: 'Fatima Ahmed',
+        name: 'Amna Shakeel',
         city: 'Karachi',
         stars: 5,
         text: 'The Japanese tea set I ordered is absolutely beautiful! The packaging was so careful and it arrived perfectly. Will definitely order again from Kitchnic.',
         emojis: ['🍵', '🛒'],
       },
       {
-        name: 'Ayesha Malik',
+        name: 'Hamza Malik',
         city: 'Lahore',
         stars: 5,
         text: 'Amazing quality products at reasonable prices. The matte black cutlery set looks exactly like the pictures. Cash on delivery made it so easy. Fast delivery too!',
@@ -4155,7 +4202,11 @@
         name: r.name,
         cat: r.cat,
         price: (r.size_prices && r.sizes && r.size_prices[r.sizes[0]]) || r.price,
-        oldPrice: (r.size_old_prices && r.sizes && r.size_old_prices[r.sizes[0]]) || r.old_price || undefined,
+        oldPrice: (() => {
+          const price = (r.size_prices && r.sizes && r.size_prices[r.sizes[0]]) || r.price;
+          const old = (r.size_old_prices && r.sizes && r.size_old_prices[r.sizes[0]]) || r.old_price || undefined;
+          return (old && old > price) ? old : undefined;   // ignore an old price that is not higher
+        })(),
         img: r.img || undefined,
         imgs: r.imgs || undefined,
         emoji: r.emoji || '📦',
@@ -4182,6 +4233,46 @@
       }
     }
 
+    /* ══ CATEGORY PICTURES ══
+   Optional: your own picture for a category. Put the file in the images folder
+   and add one line here, e.g.  'Glassware': 'cat-glassware.jpg',
+   If a category is not listed, an automatic collage of its products is shown. */
+  const CAT_IMG = {
+  'Drinkware': 'cat-drinkware.jpg',
+  'Crockery & Serveware': 'Crockery & Serveware.jpg',
+  'Food Storage': 'Food Storage.jpg',
+  'Kitchen Tools & Gadgets': 'Kitchen Tools & Gadgets.jpg',
+  'Beverage Dispensers': 'Beverage Dispensers.jpg',
+};
+
+ 
+
+    // Automatic collage from this category's own product photos (max 4)
+    function getAutoCollageHtml(cat) {
+      const pics = products
+        .filter(p => p.cat === cat)
+        .map(p => resolveImgSrc(p.imgs ? p.imgs[0] : p.img))
+        .filter(Boolean)
+        .slice(0, 4);
+      if (!pics.length) return `<span class="cat-icon">${getCatEmoji(cat)}</span>`;
+      return `<div class="cat-collage c${pics.length}">${pics.map(src => `<img src="${src}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}</div>`;
+    }
+
+    // If your own category picture fails to load, show the collage instead
+    function catImgFallback(img) {
+      const media = img.parentElement;
+      if (media) media.innerHTML = getAutoCollageHtml(img.dataset.cat);
+    }
+
+    function getCatImageHtml(cat) {
+      // 1) Your own picture (if you added one in CAT_IMG)
+      if (CAT_IMG[cat]) {
+        return `<img class="cat-photo" src="${resolveImgSrc(CAT_IMG[cat])}" alt="${escHtml(cat)}" data-cat="${escHtml(cat)}" loading="lazy" onerror="catImgFallback(this)">`;
+      }
+      // 2) Automatic collage
+      return getAutoCollageHtml(cat);
+    }
+
     /* ══ BUILD CATEGORIES & FILTERS DYNAMICALLY ══ */
     function buildCategoriesAndFilters() {
       // Collect unique categories from products
@@ -4195,11 +4286,11 @@
       // Categories grid
       const grid = document.getElementById('categoriesGrid');
       if (grid) {
-        grid.innerHTML = cats.map(cat => `
-      <div class="cat-card" onclick="filterProducts('${cat}',null)">
-        <span class="cat-icon">${getCatEmoji(cat)}</span>
+           grid.innerHTML = cats.map(cat=>`
+      <div class="cat-card cat-card-img" onclick="filterProducts('${cat}',null)">
+        <div class="cat-media">${getCatImageHtml(cat)}</div>
         <div class="cat-name">${cat}</div>
-        <div class="cat-count">${catMap[cat]} item${catMap[cat] !== 1 ? 's' : ''}</div>
+        <div class="cat-count">${catMap[cat]} item${catMap[cat]!==1?'s':''}</div>
       </div>`).join('');
         // NOTE: grid-template-columns is intentionally left to CSS media queries below.
         // We no longer set an inline style here — doing so overrode the responsive
@@ -4226,16 +4317,53 @@
     }
 
     /* ══ RENDER PRODUCTS ══ */
-    function renderProducts(list) {
+       /* ══ PAGINATION + FEATURED ORDER ══ */
+    let currentPage = 1;
+    let currentList = [];
+
+    // How many products per page (matches the number of columns on each screen)
+    function getPageSize() {
+      const w = window.innerWidth;
+      if (w <= 600) return 8;    // phone: 2 columns x 4 rows
+      if (w <= 900) return 9;    // tablet: 3 columns x 3 rows
+      if (w <= 1100) return 8;   // small laptop: 4 columns x 2 rows
+      return 10;                 // desktop: 5 columns x 2 rows
+    }
+
+    // Hot / Sale / New products come first, out-of-stock products go last
+    function featuredScore(p) {
+      if (p.inStock === false) return -100;
+      let s = 0;
+      if (p.tag === 'hot') s += 30; else if (p.tag === 'sale') s += 20; else if (p.tag === 'new') s += 10;
+      if (!((p.imgs && p.imgs.length) || p.img)) s -= 5;   // no photo => later
+      return s;
+    }
+    function sortFeatured(list) {
+      return list.map((p, i) => ({ p, i, s: featuredScore(p) }))
+        .sort((a, b) => (b.s - a.s) || (a.i - b.i))
+        .map(x => x.p);
+    }
+
+    function renderProducts(list, resetPage = true) {
       const grid = document.getElementById('productsGrid');
       if (!list || !list.length) {
+        currentList = [];
         grid.innerHTML = `<div class="no-products"><div class="np-icon">🔍</div><p>No products found.<br><small>Try a different search or category.</small></p></div>`;
+        renderPager();
         return;
       }
+      currentList = sortFeatured(list);
+      if (resetPage) currentPage = 1;
+      const size = getPageSize();
+      const pages = Math.ceil(currentList.length / size);
+      if (currentPage > pages) currentPage = pages;
+      const pageItems = currentList.slice((currentPage - 1) * size, currentPage * size);
+
       grid.innerHTML = '';
-      list.forEach((p, i) => {
+      pageItems.forEach((p, i) => {
         const inCart = cart.find(c => c.id === p.id);
-        const discPct = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+        const hasOld = p.oldPrice && p.oldPrice > p.price;
+        const discPct = hasOld ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
         const outOfStock = p.inStock === false;
         const d = document.createElement('div');
         d.className = 'product-card';
@@ -4245,24 +4373,67 @@
         ${outOfStock ? `<span class="product-tag tag-outofstock">Out of Stock</span>` : p.tag ? `<span class="product-tag tag-${p.tag}">${p.tag}</span>` : ''}
         ${!outOfStock && discPct ? `<span class="product-discount-badge">-${discPct}%</span>` : ''}
         <button class="product-wishlist${wishlist.has(p.id) ? ' liked' : ''}" onclick="toggleWish(event,${p.id})">${wishlist.has(p.id) ? '❤️' : '🤍'}</button>
-        ${(() => { const raw = p.imgs ? p.imgs[0] : p.img; const src = resolveImgSrc(raw); return src ? `<img src="${src}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '' })()}
+        ${(() => { const raw = p.imgs ? p.imgs[0] : p.img; const src = resolveImgSrc(raw); return src ? `<img src="${src}" alt="${escHtml(p.name)}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '' })()}
         <span style="${(p.imgs && p.imgs[0]) || p.img ? 'display:none' : ''}">${p.emoji}</span>
       </div>
       <div class="product-info">
-        <div class="product-cat">${p.cat}</div>
-        <div class="product-name">${p.name}</div>
+        <div class="product-cat">${escHtml(p.cat)}</div>
+        <div class="product-name">${escHtml(p.name)}</div>
         <div class="product-rating">${ratingHtml(p)}</div>
         <div class="product-footer">
           <div class="price-block">
             <span class="product-price">${fmt(p.price)}</span>
-            ${p.oldPrice ? `<span class="product-price-old">${fmt(p.oldPrice)}</span><span class="product-discount-pct">Save ${discPct}%</span>` : ''}
+            ${hasOld ? `<span class="product-price-old">${fmt(p.oldPrice)}</span><span class="product-discount-pct">Save ${discPct}%</span>` : ''}
           </div>
           <button class="add-to-cart${inCart ? ' added' : ''}" id="atc-${p.id}" onclick="quickAddToCart(event,${p.id})" title="${outOfStock ? 'Out of stock' : 'Add to cart'}" ${outOfStock ? 'disabled' : ''}>${outOfStock ? '✕' : inCart ? '✓' : '+'}</button>
         </div>
       </div>`;
         grid.appendChild(d);
       });
+      renderPager();
     }
+
+    function renderPager() {
+      const el = document.getElementById('productsPager');
+      if (!el) return;
+      const size = getPageSize();
+      const total = currentList.length;
+      const pages = Math.ceil(total / size);
+      if (pages <= 1) { el.innerHTML = ''; return; }
+      const from = (currentPage - 1) * size + 1;
+      const to = Math.min(currentPage * size, total);
+      const btn = (label, page, active, disabled) =>
+        `<button class="pg-btn${active ? ' active' : ''}" ${disabled ? 'disabled' : ''} onclick="goToPage(${page})">${label}</button>`;
+      const nums = [];
+      for (let i = 1; i <= pages; i++) {
+        if (i === 1 || i === pages || Math.abs(i - currentPage) <= 1) nums.push(i);
+        else if (nums[nums.length - 1] !== '…') nums.push('…');
+      }
+      el.innerHTML =
+        `<div class="pg-info">Showing ${from}–${to} of ${total} products</div>` +
+        `<div class="pg-row">` +
+        btn('‹ Prev', currentPage - 1, false, currentPage === 1) +
+        nums.map(n => n === '…' ? '<span class="pg-dots">…</span>' : btn(n, n, n === currentPage, false)).join('') +
+        btn('Next ›', currentPage + 1, false, currentPage === pages) +
+        `</div>`;
+    }
+
+    function goToPage(p) {
+      currentPage = p;
+      renderProducts(currentList, false);
+      document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // If the screen size changes (rotate phone etc.), re-split into pages
+    let _pageSizeNow = getPageSize();
+    window.addEventListener('resize', () => {
+      clearTimeout(window._pgT);
+      window._pgT = setTimeout(() => {
+        const s = getPageSize();
+        if (s !== _pageSizeNow) { _pageSizeNow = s; if (currentList.length) renderProducts(currentList, true); }
+      }, 250);
+    });
+    
     function renderStars(r) {
       let s = '';
       for (let i = 1; i <= 5; i++) s += i <= Math.floor(r) ? '★' : (i - 0.5 <= r ? '⭑' : '☆');
@@ -4627,9 +4798,12 @@
     function closeProductModal() { document.getElementById('productModal').classList.remove('open'); }
 
     /* ══ CART ══ */
-    function quickAddToCart(e, id) {
+        function quickAddToCart(e, id) {
       e?.stopPropagation();
       const p = products.find(x => x.id === id);
+      if (!p) return;
+      // If the product has sizes or colours/designs, open the product so the customer can choose
+      if ((p.sizes && p.sizes.length) || (p.colors && p.colors.length)) { openProductModal(id); return; }
       addToCartItem(p, 1, '');
     }
 
@@ -4825,7 +4999,7 @@ Please confirm this order.`
       document.getElementById('couponInput').value = '';
       document.getElementById('couponSuccess').classList.remove('show');
       updateCart();
-      renderProducts(activeFilter === 'all' ? products : products.filter(p => p.cat === activeFilter));
+            renderProducts(activeFilter === 'all' ? products : products.filter(p => p.cat === activeFilter), false);
     }
 
     async function saveOrderToSupabase(o) {
@@ -4906,7 +5080,7 @@ Please confirm this order.`
       if (wishlist.has(id)) { wishlist.delete(id); }
       else { wishlist.add(id); showToast('❤️ Added to wishlist'); }
       const list = currentSearchResults ?? (activeFilter === 'all' ? products : products.filter(p => p.cat === activeFilter));
-      renderProducts(list);
+      renderProducts(list, false);
       updateWishBadge();
       if (document.getElementById('wishSidebar').classList.contains('open')) renderWishItems();
     }
@@ -5029,15 +5203,15 @@ Please confirm this order.`
           return;
         }
 
-        grid.innerHTML = data.map(r => `
+              grid.innerHTML = data.map(r => `
       <div class="feedback-card">
         <div class="feedback-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
-        <div class="feedback-text">${r.text}</div>
+        <div class="feedback-text">${escHtml(r.text)}</div>
         <div class="feedback-author">
-          <div class="feedback-avatar">${r.name.charAt(0).toUpperCase()}</div>
+          <div class="feedback-avatar">${escHtml((r.name || '?').charAt(0).toUpperCase())}</div>
           <div>
-            <div class="feedback-name">${r.name}</div>
-            <div class="feedback-location">${r.city || 'Pakistan'}</div>
+            <div class="feedback-name">${escHtml(r.name)}</div>
+            <div class="feedback-location">${escHtml(r.city || 'Pakistan')}</div>
           </div>
         </div>
       </div>`).join('');
@@ -5167,11 +5341,11 @@ ${message}`
       const pm = document.querySelector('#productModal .product-modal');
       if (pm) pm.scrollTop = 0;
 
-        const related = getRelatedProducts(p).map(x=>{
-    const src = resolveImgSrc(x.imgs ? x.imgs[0] : x.img);
-    const hasOld = x.oldPrice && x.oldPrice > x.price;
-    const pct = hasOld ? Math.round((1 - x.price / x.oldPrice) * 100) : 0;
-    return `
+      const related = getRelatedProducts(p).map(x => {
+        const src = resolveImgSrc(x.imgs ? x.imgs[0] : x.img);
+        const hasOld = x.oldPrice && x.oldPrice > x.price;
+        const pct = hasOld ? Math.round((1 - x.price / x.oldPrice) * 100) : 0;
+        return `
       <div class="px-rel-card" onclick="openProductModal(${x.id})">
         <div class="px-rel-img">
           ${pct ? `<span class="px-rel-badge">-${pct}%</span>` : ''}
@@ -5180,7 +5354,7 @@ ${message}`
         <div class="px-rel-name">${escHtml(x.name)}</div>
         <div class="px-rel-price">${fmt(x.price)}${hasOld ? `<span class="px-rel-old">${fmt(x.oldPrice)}</span>` : ''}</div>
       </div>`;
-  }).join('');
+      }).join('');
 
       const st = reviewStats[p.id];
       const summary = st
@@ -5269,7 +5443,6 @@ ${message}`
     // ══ INIT ══════════════════════════════════════════
     (async function initApp() {
       applySiteConfig();
-      await loadProductsFromSupabase();
       await loadProductsFromSupabase();
       await loadReviewStats();
       buildCategoriesAndFilters();
